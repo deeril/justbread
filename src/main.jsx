@@ -6,8 +6,8 @@ import Admin from './pages/Admin.jsx'
 import VisualBuilder from './pages/VisualBuilder.jsx'
 import AdminLogin from './pages/AdminLogin.jsx'
 
-const path = window.location.pathname.replace(/\/+$/, '') || '/'
-const Page = path === '/admin-login' ? AdminLogin : path === '/admin' ? Admin : path === '/builder' ? VisualBuilder : Storefront
+const route = window.location.hash.slice(1) || 'storefront'
+const Page = route === 'admin-login' ? AdminLogin : route === 'admin' ? Admin : route === 'builder' ? VisualBuilder : Storefront
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

@@ -25,7 +25,7 @@ export default function AdminLogin() {
       return
     }
     sessionStorage.setItem('lumiere.admin-auth', 'true')
-    window.location.assign('/admin')
+    window.location.hash = 'admin'
   }
 
   return (
