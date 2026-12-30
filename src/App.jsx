@@ -368,7 +368,7 @@ const INITIAL_PAGES = {
       sparklerText: 'Every loaf is baked fresh for every order.',
       shippingTitle: 'Fastest Bread Delivery',
       shippingText: 'We deliver fresh bread even at the shortest notice.',
-      deliveryCount: '609,628',
+      deliveryCount: '5',
       deliveryLabel: 'Successful Bread Deliveries',
       bgColor: '#FFFFFF',
       textColor: '#1A1A1A',
@@ -902,6 +902,7 @@ export default function App({ initialMode = 'storefront' }) {
           newsletterEmail={newsletterEmail}
           setNewsletterEmail={setNewsletterEmail}
           notify={notify}
+          deliveredOrders={orders.filter(order => order.deliveryStatus === 'Delivered').length}
         />
       )}
 
@@ -1241,6 +1242,7 @@ function StorefrontView({
             newsletterEmail={newsletterEmail}
             setNewsletterEmail={setNewsletterEmail}
             notify={notify}
+            deliveredOrders={orders.filter(order => order.deliveryStatus === 'Delivered').length}
           />
         ))}
       </main>
@@ -1304,7 +1306,7 @@ function PageBlockRenderer({
   block, settings, products, productFilter = 'All', setProductFilter = () => {},
   wishlist = [], toggleWishlist = () => {}, addToCart = () => {}, onQuickView = () => {},
   setActivePage = () => {}, newsletterEmail = '', setNewsletterEmail = () => {},
-  notify = () => {}, isBuilderPreview = false
+  notify = () => {}, isBuilderPreview = false, deliveredOrders = 0
 }) {
   const alignClass = block.align === 'center' ? 'text-center items-center' : block.align === 'right' ? 'text-right items-end' : 'text-left items-start';
 
@@ -1362,7 +1364,7 @@ function PageBlockRenderer({
               ))}
             </div>
             <div className="mt-14 sm:mt-20 text-center">
-              <div className="text-5xl sm:text-6xl font-semibold tracking-wide" style={{ color: settings.accentColor }}>{block.deliveryCount || '609,628'}</div>
+              <div className="text-5xl sm:text-6xl font-semibold tracking-wide" style={{ color: settings.accentColor }}>{(Number(String(block.deliveryCount || '5').replace(/,/g, '')) || 5) + deliveredOrders}</div>
               <div className="mt-2 font-semibold text-lg sm:text-xl" style={{ color: settings.accentColor }}>{block.deliveryLabel || 'Successful Bread Deliveries'}</div>
             </div>
           </div>
@@ -2331,7 +2333,7 @@ function VisualBuilder({
                   ['sparklerText', 'Freshly Baked text'],
                   ['shippingTitle', 'Fastest Bread Delivery title'],
                   ['shippingText', 'Fastest Bread Delivery text'],
-                  ['deliveryCount', 'Delivery count'],
+                  ['deliveryCount', 'Starting delivery count'],
                   ['deliveryLabel', 'Delivery label'],
                 ].map(([field, label]) => (
                   <label key={field} className="block text-xs text-gray-500">
