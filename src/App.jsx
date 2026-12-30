@@ -2378,9 +2378,9 @@ function CartDrawer({ isOpen, onClose, cart, updateQty, subtotal, accentColor, p
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[80] flex justify-end bg-black/40 backdrop-blur-xs">
-      <div className="w-full max-w-md bg-white h-full shadow-2xl flex flex-col">
-        <div className="px-6 py-4 border-b flex items-center justify-between">
+    <div className="fixed inset-0 z-[80] bg-white overflow-y-auto">
+      <div className="min-h-full flex flex-col">
+        <div className="px-6 sm:px-10 py-5 border-b flex items-center justify-between">
           <h3 className="font-serif-luxury text-xl">
             {step === 'cart' ? `Your Items (${cart.reduce((s,i) => s + i.qty, 0)})` : 'Buy Now — Lagos Checkout'}
           </h3>
@@ -2389,7 +2389,8 @@ function CartDrawer({ isOpen, onClose, cart, updateQty, subtotal, accentColor, p
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="flex-1 max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="p-6 sm:p-10">
           {cart.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center text-gray-400 gap-3">
               <ShoppingBag className="w-10 h-10 stroke-[1.2]" />
@@ -2503,7 +2504,7 @@ function CartDrawer({ isOpen, onClose, cart, updateQty, subtotal, accentColor, p
         </div>
 
         {cart.length > 0 && (
-          <div className="p-6 border-t bg-[#FAF6F4] space-y-3">
+          <div className="p-6 sm:p-10 border-l bg-[#FAF6F4] space-y-4 lg:sticky lg:top-0 lg:h-fit">
             <div className="flex justify-between text-sm">
               <span className="text-gray-600">Order Total</span>
               <span className="font-semibold text-base">₦{subtotal}</span>
@@ -2518,6 +2519,7 @@ function CartDrawer({ isOpen, onClose, cart, updateQty, subtotal, accentColor, p
             </button>
           </div>
         )}
+        </div>
       </div>
     </div>
   );
