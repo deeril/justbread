@@ -6,7 +6,7 @@ import {
   Sparkles, Globe, LayoutDashboard, Edit3, AlertCircle, CheckCircle2,
   Search, Heart, ShoppingBag, Star, Lock, Plus, Trash2, X, LayoutGrid,
   Layers, Eye, FileText, Megaphone, MessageSquareQuote,
-  Mail, ShoppingCart, Package, Users, Palette, Shield, DollarSign, TrendingUp
+  Mail, ShoppingCart, Package, Users, Palette, Shield, DollarSign, TrendingUp, Wheat
 } from 'lucide-react';
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
@@ -37,7 +37,7 @@ const INITIAL_SETTINGS = {
   announcementText: 'Same-Day Lagos Delivery across Yaba, Ikeja, Lekki, Ajah, Egbeda, Mushin & Ikoyi',
   announcementBg: '#1A1A1A',
   announcementColor: '#FFFFFF',
-  accentColor: '#C49A83',
+  accentColor: '#FF1493',
   softBg: '#F8F0EC',
   footerEmail: 'concierge@lumierebeauty.com',
   footerPhone: '+234 800 123 4567',
@@ -360,8 +360,16 @@ const INITIAL_PAGES = {
     {
       id: 'b-cat-1',
       type: 'categories',
-      title: 'Shop by Category',
-      subtitle: 'Curated essentials for every ritual.',
+      title: 'Why Choose Us',
+      subtitle: '',
+      affordableTitle: 'Affordable Bread',
+      affordableText: 'Our bread is affordable, fresh and delicious.',
+      sparklerTitle: 'Freshly Baked',
+      sparklerText: 'Every loaf is baked fresh for every order.',
+      shippingTitle: 'Fastest Bread Delivery',
+      shippingText: 'We deliver fresh bread even at the shortest notice.',
+      deliveryCount: '609,628',
+      deliveryLabel: 'Successful Bread Deliveries',
       bgColor: '#FFFFFF',
       textColor: '#1A1A1A',
       align: 'center'
@@ -369,8 +377,8 @@ const INITIAL_PAGES = {
     {
       id: 'b-prod-1',
       type: 'products',
-      title: 'Iconic Bestsellers',
-      subtitle: 'Loved by makeup artists and beauty editors worldwide.',
+      title: 'Popular Bread',
+      subtitle: '',
       bgColor: '#FFFFFF',
       textColor: '#1A1A1A',
       align: 'center'
@@ -485,7 +493,7 @@ const WIDGET_LIBRARY = [
   { type: 'products', label: 'Product Grid', icon: LayoutGrid, defaultData: { title: 'Curated Favorites', subtitle: 'Filterable luxury cosmetics grid synced with your inventory.', bgColor: '#FFFFFF', textColor: '#1A1A1A', align: 'center' } },
   { type: 'categories', label: 'Category Strip', icon: Layers, defaultData: { title: 'Explore Categories', subtitle: 'Discover formulas tailored to your routine.', bgColor: '#FFFFFF', textColor: '#1A1A1A', align: 'center' } },
   { type: 'editorial', label: 'Image + Text Split', icon: FileText, defaultData: { title: 'Editorial Story', subtitle: 'Share the inspiration and ingredients behind your collection.', buttonText: 'Learn More', bgColor: '#F8F0EC', textColor: '#1A1A1A', align: 'left', imageUrl: 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=1000&q=80' } },
-  { type: 'announcement', label: 'Announcement Strip', icon: Megaphone, defaultData: { title: 'Limited Time: Free Gift on Orders Over $100', subtitle: 'No code required.', bgColor: '#1A1A1A', textColor: '#FFFFFF', align: 'center' } },
+  { type: 'announcement', label: 'Announcement Strip', icon: Megaphone, defaultData: { title: 'Limited Time: Free Gift on Orders Over ₦100', subtitle: 'No code required.', bgColor: '#1A1A1A', textColor: '#FFFFFF', align: 'center' } },
   { type: 'testimonial', label: 'Testimonial Block', icon: MessageSquareQuote, defaultData: { title: '“Unmatched elegance and effortless wear from morning to midnight.”', subtitle: '— Allure Beauty Review', bgColor: '#F8F0EC', textColor: '#1A1A1A', align: 'center' } },
   { type: 'newsletter', label: 'Newsletter Section', icon: Mail, defaultData: { title: 'Be the First to Know', subtitle: 'Subscribe for private launches and beauty tips.', buttonText: 'Subscribe', bgColor: '#E8D5CC', textColor: '#1A1A1A', align: 'center' } },
 ];
@@ -562,6 +570,24 @@ export default function App({ initialMode = 'storefront' }) {
   useEffect(() => { localStorage.setItem('lumiere_customers_v2', JSON.stringify(customers)); }, [customers]);
   useEffect(() => { localStorage.setItem('lumiere_users_v2', JSON.stringify(users)); }, [users]);
   useEffect(() => { localStorage.setItem('lumiere_pages_v2', JSON.stringify(pages)); }, [pages]);
+
+  useEffect(() => {
+    let scrollTimer;
+    const handleScroll = () => {
+      const buttons = document.querySelectorAll('.buy-now-scroll-bounce');
+      buttons.forEach(button => button.classList.add('is-scrolling'));
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => {
+        buttons.forEach(button => button.classList.remove('is-scrolling'));
+      }, 220);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      clearTimeout(scrollTimer);
+    };
+  }, []);
 
   // Sync draft blocks when switching builder page
   useEffect(() => {
@@ -1246,33 +1272,24 @@ function PageBlockRenderer({
 
     case 'categories':
       return (
-        <section style={{ backgroundColor: block.bgColor, color: block.textColor }} className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8">
+        <section style={{ backgroundColor: block.bgColor, color: block.textColor }} className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8">
           <div className="max-w-7xl mx-auto">
-            <div className={`flex flex-col mb-10 ${alignClass}`}>
-              <h2 className="font-serif-luxury text-3xl sm:text-4xl mb-2">{block.title}</h2>
-              <p className="text-sm opacity-70">{block.subtitle}</p>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-6">
-              {INITIAL_CATEGORIES.map(cat => (
-                <button
-                  key={cat.id}
-                  onClick={() => {
-                    if (!isBuilderPreview) {
-                      setProductFilter(cat.name);
-                      setActivePage('Shop');
-                    }
-                  }}
-                  className="group flex flex-col items-center text-center gap-3"
-                >
-                  <div className="w-full aspect-square rounded-full overflow-hidden bg-[#F8F0EC] border border-[#E8D5CC] p-1.5 transition group-hover:border-[#C49A83]">
-                    <img src={cat.image} alt={cat.name} className="w-full h-full object-cover rounded-full transition duration-500 group-hover:scale-105" />
-                  </div>
-                  <div>
-                    <div className="text-sm font-medium">{cat.name}</div>
-                    <div className="text-[11px] opacity-60">{cat.count}</div>
-                  </div>
-                </button>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-16 text-center">
+              {[
+                { icon: Wheat, title: block.affordableTitle || 'Affordable Bread', text: block.affordableText || 'Our bread is affordable, fresh and delicious.' },
+                { icon: Sparkles, title: block.sparklerTitle || 'Freshly Baked', text: block.sparklerText || 'Every loaf is baked fresh for every order.' },
+                { icon: Truck, title: block.shippingTitle || 'Fastest Bread Delivery', text: block.shippingText || 'We deliver fresh bread even at the shortest notice.' },
+              ].map(({ icon: Icon, title, text }) => (
+                <div key={title} className="flex flex-col items-center">
+                  <div className="mb-4" style={{ color: settings.accentColor }}><Icon className="w-12 h-12" strokeWidth={1.7} /></div>
+                  <h3 className="font-bold text-lg sm:text-xl" style={{ color: settings.accentColor }}>{title}</h3>
+                  <p className="mt-3 text-sm sm:text-base leading-7 text-gray-500 max-w-sm">{text}</p>
+                </div>
               ))}
+            </div>
+            <div className="mt-14 sm:mt-20 text-center">
+              <div className="text-5xl sm:text-6xl font-semibold tracking-wide" style={{ color: settings.accentColor }}>{block.deliveryCount || '609,628'}</div>
+              <div className="mt-2 font-semibold text-lg sm:text-xl" style={{ color: settings.accentColor }}>{block.deliveryLabel || 'Successful Bread Deliveries'}</div>
             </div>
           </div>
         </section>
@@ -1284,7 +1301,9 @@ function PageBlockRenderer({
         <section style={{ backgroundColor: block.bgColor, color: block.textColor }} className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8">
           <div className="max-w-7xl mx-auto">
             <div className={`flex flex-col mb-8 ${alignClass}`}>
-              <h2 className="font-serif-luxury text-3xl sm:text-4xl mb-2">{block.title}</h2>
+              <h2 className="font-serif-luxury text-3xl sm:text-4xl mb-2">
+                {block.title === 'Iconic Bestsellers' ? 'Popular Bread' : block.title}
+              </h2>
               <p className="text-sm opacity-70">{block.subtitle}</p>
             </div>
 
@@ -1306,8 +1325,8 @@ function PageBlockRenderer({
               {products.map(product => {
                 const isWish = wishlist.includes(product.id);
                 return (
-                  <div key={product.id} className="group flex flex-col">
-                    <div className="relative aspect-[4/5] bg-[#F8F0EC] overflow-hidden mb-4">
+                  <div key={product.id} className="group flex flex-col bg-white border border-[#ECECEC] p-3 hover:shadow-lg transition-shadow duration-300">
+                    <div className="relative mx-auto w-full aspect-square bg-[#F8F0EC] overflow-hidden">
                       <img
                         src={product.image}
                         alt={product.name}
@@ -1335,20 +1354,19 @@ function PageBlockRenderer({
                           <Eye className="w-4 h-4 text-[#1A1A1A]" />
                         </button>
                       </div>
-                      <button
-                        onClick={() => !isBuilderPreview && addToCart(product)}
-                        className="absolute bottom-0 inset-x-0 bg-[#1A1A1A]/90 text-white py-3 text-[11px] uppercase tracking-[0.18em] font-medium translate-y-full group-hover:translate-y-0 transition duration-300"
-                      >
-                        Buy Now — ${product.price}
-                      </button>
                     </div>
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <div className="text-[11px] uppercase tracking-[0.12em] text-[#888]">{product.category}</div>
-                        <h3 className="text-sm font-medium mt-0.5">{product.name}</h3>
-                      </div>
-                      <span className="text-sm font-semibold">${product.price}</span>
+                    <div className="pt-3">
+                      <div className="text-[10px] uppercase tracking-[0.12em] text-[#888]">{product.category}</div>
+                      <h3 className="text-sm font-medium mt-1 min-h-10">{product.name}</h3>
+                      <div className="text-sm font-semibold mt-1">₦{product.price}</div>
                     </div>
+                    <button
+                      onClick={() => !isBuilderPreview && onQuickView(product)}
+                      className="buy-now-scroll-bounce mt-3 w-full px-5 py-2.5 text-white text-[11px] uppercase tracking-[0.18em] font-medium transition"
+                      style={{ backgroundColor: settings.accentColor }}
+                    >
+                      Buy Now
+                    </button>
                     {product.shades && product.shades.length > 0 && (
                       <div className="flex items-center gap-1.5 mt-2">
                         {product.shades.map((s, idx) => (
@@ -1605,7 +1623,7 @@ function AdminDashboard({
                   {/* KPI Cards */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                     {[
-                      { label: 'Total Revenue', value: `$${totalRevenue.toLocaleString()}`, trend: '+18.4%', icon: DollarSign, color: 'text-emerald-600 bg-emerald-50' },
+                      { label: 'Total Revenue', value: `₦${totalRevenue.toLocaleString()}`, trend: '+18.4%', icon: DollarSign, color: 'text-emerald-600 bg-emerald-50' },
                       { label: 'Total Orders', value: orders.length, trend: '+12.1%', icon: ShoppingCart, color: 'text-[#C49A83] bg-[#F8F0EC]' },
                       { label: 'Total Customers', value: customers.length, trend: '+9.3%', icon: Users, color: 'text-indigo-600 bg-indigo-50' },
                       { label: 'Conversion Rate', value: '3.84%', trend: '+0.6%', icon: TrendingUp, color: 'text-amber-600 bg-amber-50' },
@@ -1710,7 +1728,7 @@ function AdminDashboard({
                               <div className="text-xs font-semibold text-[#1A1A1A]">{o.zone} ({o.fulfillment || 'Delivery'})</div>
                               <div className="text-xs text-gray-400">{o.timeFrame || 'Standard'}</div>
                             </td>
-                            <td className="px-5 py-3.5 font-semibold">${o.total}</td>
+                            <td className="px-5 py-3.5 font-semibold">₦{o.total}</td>
                             <td className="px-5 py-3.5">
                               <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${o.paymentStatus === 'Paid' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>
                                 {o.paymentStatus || 'Pending'}
@@ -1837,7 +1855,7 @@ function AdminDashboard({
                       <article key={product.id} className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
                         <img src={product.image} alt={product.name} className="w-full h-52 object-cover" />
                         <div className="p-5">
-                          <div className="flex justify-between gap-3"><h2 className="font-semibold">{product.name}</h2><strong>${product.price}</strong></div>
+                          <div className="flex justify-between gap-3"><h2 className="font-semibold">{product.name}</h2><strong>₦{product.price}</strong></div>
                           <p className="text-sm text-gray-500 mt-2 line-clamp-2">{product.description}</p>
                           <div className="flex gap-2 mt-4">
                             <button onClick={() => { setEditingProduct(product); setIsProductModalOpen(true); }} className="px-3 py-2 border rounded-lg text-xs">Edit</button>
@@ -1876,7 +1894,7 @@ function AdminDashboard({
                     <table className="w-full text-sm text-left">
                       <thead className="bg-gray-50 text-gray-500 text-xs uppercase"><tr><th className="px-5 py-3.5">Customer</th><th className="px-5 py-3.5">Contact</th><th className="px-5 py-3.5">Location</th><th className="px-5 py-3.5">Orders</th><th className="px-5 py-3.5">Spent</th></tr></thead>
                       <tbody className="divide-y">{customers.map(customer => (
-                        <tr key={customer.id}><td className="px-5 py-3.5 font-medium">{customer.name}</td><td className="px-5 py-3.5"><div>{customer.email}</div><div className="text-xs text-gray-500">{customer.phone}</div></td><td className="px-5 py-3.5">{customer.location || 'Not provided'}</td><td className="px-5 py-3.5">{customer.orders}</td><td className="px-5 py-3.5">${customer.spent}</td></tr>
+                        <tr key={customer.id}><td className="px-5 py-3.5 font-medium">{customer.name}</td><td className="px-5 py-3.5"><div>{customer.email}</div><div className="text-xs text-gray-500">{customer.phone}</div></td><td className="px-5 py-3.5">{customer.location || 'Not provided'}</td><td className="px-5 py-3.5">{customer.orders}</td><td className="px-5 py-3.5">₦{customer.spent}</td></tr>
                       ))}</tbody>
                     </table>
                   </div>
@@ -2195,6 +2213,30 @@ function VisualBuilder({
         ) : selectedBlock ? (
           <div className="p-4 space-y-3">
             {['title', 'subtitle', 'buttonText'].map(field => field in selectedBlock && <label key={field} className="block text-xs text-gray-500">{field}<input value={selectedBlock[field]} onChange={event => updateBlock(selectedBlock.id, { [field]: event.target.value })} className="w-full border rounded px-2 py-2 mt-1 text-sm" /></label>)}
+            {selectedBlock.type === 'categories' && (
+              <>
+                {[
+                  ['affordableTitle', 'Affordable Bread title'],
+                  ['affordableText', 'Affordable Bread text'],
+                  ['sparklerTitle', 'Freshly Baked title'],
+                  ['sparklerText', 'Freshly Baked text'],
+                  ['shippingTitle', 'Fastest Bread Delivery title'],
+                  ['shippingText', 'Fastest Bread Delivery text'],
+                  ['deliveryCount', 'Delivery count'],
+                  ['deliveryLabel', 'Delivery label'],
+                ].map(([field, label]) => (
+                  <label key={field} className="block text-xs text-gray-500">
+                    {label}
+                    <textarea
+                      value={selectedBlock[field] || ''}
+                      onChange={event => updateBlock(selectedBlock.id, { [field]: event.target.value })}
+                      className="w-full border rounded px-2 py-2 mt-1 text-sm"
+                      rows={field.endsWith('Text') ? 3 : 1}
+                    />
+                  </label>
+                ))}
+              </>
+            )}
             <label className="block text-xs text-gray-500">Background<input type="color" value={selectedBlock.bgColor || '#FFFFFF'} onChange={event => updateBlock(selectedBlock.id, { bgColor: event.target.value })} className="w-full h-10 mt-1" /></label>
           </div>
         ) : <p className="p-4 text-sm text-gray-500">Select a block to edit it.</p>}
@@ -2280,7 +2322,7 @@ function CartDrawer({ isOpen, onClose, cart, updateQty, subtotal, accentColor, d
                     <div className="flex items-center gap-2 shrink-0">
                       <button type="button" onClick={() => updateQty(item.id, -1)} className="px-1.5 border bg-white rounded">-</button>
                       <button type="button" onClick={() => updateQty(item.id, 1)} className="px-1.5 border bg-white rounded">+</button>
-                      <span className="font-semibold w-12 text-right">${item.price * item.qty}</span>
+                      <span className="font-semibold w-12 text-right">₦{item.price * item.qty}</span>
                     </div>
                   </div>
                 ))}
@@ -2356,7 +2398,7 @@ function CartDrawer({ isOpen, onClose, cart, updateQty, subtotal, accentColor, d
           <div className="p-6 border-t bg-[#FAF6F4] space-y-3">
             <div className="flex justify-between text-sm">
               <span className="text-gray-600">Order Total</span>
-              <span className="font-semibold text-base">${subtotal}</span>
+              <span className="font-semibold text-base">₦{subtotal}</span>
             </div>
             <button
               type="submit"
@@ -2364,7 +2406,7 @@ function CartDrawer({ isOpen, onClose, cart, updateQty, subtotal, accentColor, d
               className="w-full py-3.5 text-xs uppercase tracking-[0.18em] font-semibold text-white hover:opacity-90 transition"
               style={{ backgroundColor: accentColor }}
             >
-              Checkout &amp; Place Order — ${subtotal}
+              Checkout &amp; Place Order — ₦{subtotal}
             </button>
           </div>
         )}
@@ -2455,12 +2497,12 @@ function OrderDetailModal({ order, permissions, role, onClose, onSave }) {
 
         {/* Ordered Items */}
         <div className="border-t pt-3">
-          <div className="text-xs uppercase tracking-wider text-gray-400 font-semibold mb-2">Ordered Items (${order.total})</div>
+          <div className="text-xs uppercase tracking-wider text-gray-400 font-semibold mb-2">Ordered Items (₦{order.total})</div>
           <ul className="divide-y text-sm">
             {(order.items || []).map((item, i) => (
               <li key={i} className="py-1.5 flex justify-between">
                 <span>{item.name} × {item.qty}</span>
-                <span className="font-medium">${item.price * item.qty}</span>
+                <span className="font-medium">₦{item.price * item.qty}</span>
               </li>
             ))}
           </ul>
@@ -2562,33 +2604,68 @@ function SharedOrderPage({ title, subtitle, orders, updateOrderDetails, onSelect
 // ============================================================================
 
 function QuickViewModal({ product, onClose, onAddToCart, isWishlisted, toggleWishlist, accentColor }) {
+  const [selectedImage, setSelectedImage] = useState(product.image);
+  const productImages = [product.image, ...(product.additionalImages || [])].filter(Boolean).slice(0, 3);
+
   return (
-    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/50 p-4">
-      <div className="bg-white max-w-3xl w-full grid grid-cols-1 md:grid-cols-2 overflow-hidden shadow-2xl relative">
-        <button onClick={onClose} className="absolute top-3 right-3 z-10 w-8 h-8 bg-white/90 rounded-full flex items-center justify-center shadow">
-          <X className="w-4 h-4" />
+    <div className="fixed inset-0 z-[90] bg-white overflow-y-auto">
+      <div className="sticky top-0 z-20 h-14 bg-white border-b flex items-center justify-between px-4 sm:px-8">
+        <button onClick={onClose} className="flex items-center gap-2 text-sm font-medium">
+          <X className="w-5 h-5" /> Close
         </button>
-        <div className="aspect-square bg-[#F8F0EC]">
-          <img src={product.image} alt={product.name} className="w-full h-full object-cover" />
-        </div>
-        <div className="p-8 flex flex-col justify-center gap-4">
-          <div className="text-xs uppercase tracking-[0.2em]" style={{ color: accentColor }}>{product.category}</div>
-          <h2 className="font-serif-luxury text-3xl">{product.name}</h2>
-          <div className="text-xl font-semibold">${product.price}</div>
-          <p className="text-sm text-gray-600 leading-relaxed">{product.description}</p>
-          <div className="flex gap-3 mt-2">
-            <button
-              onClick={() => onAddToCart(product)}
-              className="flex-1 py-3 text-xs uppercase tracking-[0.16em] font-semibold bg-[#1A1A1A] text-white hover:opacity-90"
-            >
-              Buy Now
-            </button>
-            <button
-              onClick={() => toggleWishlist(product.id)}
-              className="px-4 border border-[#E8D5CC] hover:border-[#C49A83]"
-            >
-              <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-[#C49A83] text-[#C49A83]' : ''}`} />
-            </button>
+        <div className="font-semibold" style={{ color: accentColor }}>{product.name}</div>
+      </div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10 lg:py-16">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-start">
+          <div>
+            <div className="bg-[#F8F0EC] aspect-square w-full max-w-[520px] mx-auto overflow-hidden">
+              <img src={selectedImage} alt={product.name} className="w-full h-full object-cover" />
+            </div>
+            {productImages.length > 1 && (
+              <div className="flex justify-center gap-3 mt-3">
+                {productImages.map((image, index) => (
+                  <button
+                    key={`${image}-${index}`}
+                    onClick={() => setSelectedImage(image)}
+                    className={`w-16 h-16 sm:w-20 sm:h-20 border-2 overflow-hidden ${selectedImage === image ? 'border-pink-500' : 'border-transparent'}`}
+                  >
+                    <img src={image} alt={`${product.name} ${index + 1}`} className="w-full h-full object-cover" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="flex flex-col gap-5">
+            <div className="text-xs uppercase tracking-[0.2em]" style={{ color: accentColor }}>{product.category}</div>
+            <h1 className="text-4xl sm:text-5xl font-semibold" style={{ color: accentColor }}>{product.name}</h1>
+            <div className="text-2xl font-semibold">₦{product.price}</div>
+            <p className="text-sm sm:text-base text-gray-600 leading-7">{product.description || 'Freshly made and carefully prepared for you.'}</p>
+            <label className="text-sm text-gray-600">Choose an option
+              <select className="mt-2 w-full border border-gray-300 px-3 py-3 text-sm bg-white">
+                <option value="">Choose an option</option>
+                {(product.options?.length ? product.options : ['Standard']).map(option => (
+                  <option key={option} value={option}>{option}</option>
+                ))}
+              </select>
+            </label>
+            <label className="text-sm text-gray-600">Special instructions
+              <textarea rows="3" placeholder="Add a message or special request..." className="mt-2 w-full border border-gray-300 px-3 py-3 text-sm" />
+            </label>
+            <div className="flex gap-3">
+              <button
+                onClick={() => onAddToCart(product)}
+                className="flex-1 py-3.5 text-sm uppercase tracking-[0.16em] font-semibold text-white"
+                style={{ backgroundColor: accentColor }}
+              >
+                Buy Now
+              </button>
+              <button
+                onClick={() => toggleWishlist(product.id)}
+                className="px-5 border border-gray-300"
+              >
+                <Heart className={`w-5 h-5 ${isWishlisted ? 'fill-current' : ''}`} style={{ color: accentColor }} />
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -2600,7 +2677,9 @@ function ProductModal({ product, onClose, onSave }) {
   const [form, setForm] = useState(product || {
     name: '', category: 'Lipstick', tag: 'New Arrivals', price: 45, stock: 20, badge: 'New',
     image: 'https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=800&q=80',
-    description: ''
+    description: '',
+    options: ['Standard'],
+    additionalImages: []
   });
 
   const handleImageUpload = (event) => {
@@ -2625,8 +2704,16 @@ function ProductModal({ product, onClose, onSave }) {
             <input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} className="w-full border rounded-lg px-3 py-2 mt-1" />
           </div>
           <div>
-            <label className="text-xs text-gray-500">Price ($)</label>
-            <input type="number" value={form.price} onChange={e => setForm({ ...form, price: Number(e.target.value) })} className="w-full border rounded-lg px-3 py-2 mt-1" />
+            <label className="text-xs text-gray-500">Product Price (₦)</label>
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              required
+              value={form.price}
+              onChange={e => setForm({ ...form, price: Number(e.target.value) })}
+              className="w-full border rounded-lg px-3 py-2 mt-1"
+            />
           </div>
           <div>
             <label className="text-xs text-gray-500">Stock</label>
@@ -2652,8 +2739,28 @@ function ProductModal({ product, onClose, onSave }) {
             {form.image && <img src={form.image} alt="Product preview" className="mt-3 w-full h-40 object-cover rounded-lg border" />}
           </div>
           <div className="col-span-2">
+            <label className="text-xs text-gray-500">Additional Image URLs (up to 2)</label>
+            <textarea
+              rows={2}
+              value={(form.additionalImages || []).join('\n')}
+              onChange={e => setForm({ ...form, additionalImages: e.target.value.split('\n').map(url => url.trim()).filter(Boolean).slice(0, 2) })}
+              className="w-full border rounded-lg px-3 py-2 mt-1"
+              placeholder={'https://example.com/photo-2.jpg\nhttps://example.com/photo-3.jpg'}
+            />
+          </div>
+          <div className="col-span-2">
             <label className="text-xs text-gray-500">Description</label>
             <textarea rows={2} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} className="w-full border rounded-lg px-3 py-2 mt-1" />
+          </div>
+          <div className="col-span-2">
+            <label className="text-xs text-gray-500">Product Options</label>
+            <input
+              value={(form.options || []).join(', ')}
+              onChange={e => setForm({ ...form, options: e.target.value.split(',').map(option => option.trim()).filter(Boolean) })}
+              className="w-full border rounded-lg px-3 py-2 mt-1"
+              placeholder="Standard, Large, Premium"
+            />
+            <p className="mt-1 text-[11px] text-gray-500">Separate options with commas.</p>
           </div>
         </div>
         <div className="flex justify-end gap-2 pt-2">
