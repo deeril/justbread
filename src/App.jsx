@@ -535,6 +535,7 @@ export default function App({ initialMode = 'storefront' }) {
   const [cart, setCart] = useState([]);
   const [wishlist, setWishlist] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [pendingPayment, setPendingPayment] = useState(null);
   const [quickViewProduct, setQuickViewProduct] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -704,7 +705,13 @@ export default function App({ initialMode = 'storefront' }) {
       }
       setCart([]);
       setIsCartOpen(false);
-      window.location.assign(result.data.authorization_url);
+      setPendingPayment({
+        orderId: newOrderId,
+        date: newOrder.date,
+        total: cartSubtotal,
+        authorizationUrl: result.data.authorization_url,
+        reference: paystackReference,
+      });
     } catch (error) {
       notify(error.message, 'error');
     }
@@ -1004,6 +1011,18 @@ export default function App({ initialMode = 'storefront' }) {
         defaultZone={selectedStoreZone !== 'All Zones' ? selectedStoreZone : 'Lekki'}
         onCheckout={handleCheckout}
       />
+
+      {pendingPayment && (
+        <PaymentStage
+          payment={pendingPayment}
+          accentColor={settings.accentColor}
+          onCancel={() => {
+            setPendingPayment(null);
+            notify('Payment cancelled. Your checkout was not completed.');
+          }}
+          onPay={() => window.location.assign(pendingPayment.authorizationUrl)}
+        />
+      )}
 
       {/* Order Detail & Role-Based Inline Edit Modal */}
       {selectedOrder && (
@@ -2790,6 +2809,49 @@ function QuickViewModal({ product, onClose, onAddToCart, isWishlisted, toggleWis
               </button>
             </div>
           </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function PaymentStage({ payment, accentColor, onCancel, onPay }) {
+  return (
+    <div className="fixed inset-0 z-[95] bg-white overflow-y-auto">
+      <div className="min-h-screen flex items-center justify-center px-4 py-12">
+        <div className="w-full max-w-xl border border-gray-200 bg-white shadow-sm p-6 sm:p-10">
+          <h1 className="text-3xl font-semibold" style={{ color: accentColor }}>Checkout</h1>
+          <div className="mt-6 space-y-3 text-sm border-y border-gray-200 py-5">
+            <div className="flex justify-between gap-4">
+              <span className="text-gray-500">Order number:</span>
+              <strong>{payment.orderId}</strong>
+            </div>
+            <div className="flex justify-between gap-4">
+              <span className="text-gray-500">Date:</span>
+              <strong>{payment.date}</strong>
+            </div>
+            <div className="flex justify-between gap-4">
+              <span className="text-gray-500">Total:</span>
+              <strong>NGN{payment.total.toLocaleString()}</strong>
+            </div>
+            <div className="flex justify-between gap-4">
+              <span className="text-gray-500">Payment method:</span>
+              <strong className="text-right">Card, Bank Transfer and Nigeria Payment Options secured by Paystack</strong>
+            </div>
+          </div>
+          <p className="mt-6 text-sm text-gray-600 leading-7">
+            Thank you for your order. Click the button below to complete payment securely with Paystack.
+          </p>
+          <button
+            onClick={onPay}
+            className="mt-6 w-full py-3.5 text-sm font-semibold text-white"
+            style={{ backgroundColor: accentColor }}
+          >
+            Pay with Paystack
+          </button>
+          <button onClick={onCancel} className="mt-4 text-sm underline text-gray-500 hover:text-gray-800">
+            Cancel order
+          </button>
         </div>
       </div>
     </div>
