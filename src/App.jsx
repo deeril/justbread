@@ -508,7 +508,8 @@ const WIDGET_LIBRARY = [
 function loadStorage(key, fallback) {
   try {
     const saved = localStorage.getItem(key);
-    return saved ? JSON.parse(saved) : fallback;
+    const parsed = saved ? JSON.parse(saved) : fallback;
+    return parsed && typeof parsed === 'object' ? parsed : fallback;
   } catch {
     return fallback;
   }
