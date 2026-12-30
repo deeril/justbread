@@ -55,125 +55,123 @@ const INITIAL_SETTINGS = {
 const INITIAL_PRODUCTS = [
   {
     id: 'p1',
-    name: 'Velvet Matte Lipstick',
-    category: 'Lipstick',
+    name: 'Chocolate Chip Bread',
+    category: 'Bread',
     tag: 'Bestsellers',
     price: 38,
     stock: 42,
     rating: 4.9,
     reviews: 128,
     badge: 'Bestseller',
-    image: 'https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=800&q=80',
-    description: 'An ultra-pigmented, weightless matte lipstick enriched with camellia oil and hyaluronic spheres for 12-hour velvety comfort.',
-    shades: ['#9E3B3B', '#C26D6A', '#8B4A4A', '#D18B7A']
+    image: `${import.meta.env.BASE_URL}images/bread-chocolate-chip.jpg`,
+    description: 'Freshly baked chocolate chip bread with rich chocolate pieces and a soft, tender crumb.',
+    shades: []
   },
   {
     id: 'p2',
-    name: 'Luminous Silk Foundation',
-    category: 'Foundation',
+    name: 'Chocolate Nut Loaf',
+    category: 'Loaves',
     tag: 'Bestsellers',
     price: 64,
     stock: 28,
     rating: 4.8,
     reviews: 214,
     badge: 'Top Rated',
-    image: 'https://images.unsplash.com/photo-1631729371254-42c2892f0e6e?auto=format&fit=crop&w=800&q=80',
-    description: 'A breathable, medium-coverage liquid foundation that blurs imperfections and delivers a natural, lit-from-within satin glow.',
-    shades: ['#F3D5C1', '#E3B99A', '#C89672', '#9C6B4B']
+    image: `${import.meta.env.BASE_URL}images/bread-nut-loaf.jpg`,
+    description: 'A rich chocolate loaf topped with crunchy nuts, baked fresh for every order.',
+    shades: []
   },
   {
     id: 'p3',
-    name: 'Rose Glow Elixir Serum',
-    category: 'Skincare',
+    name: 'Bread Gift Box',
+    category: 'Gift Boxes',
     tag: 'New Arrivals',
     price: 78,
     stock: 19,
     rating: 5.0,
     reviews: 86,
     badge: 'New',
-    image: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=800&q=80',
-    description: 'Botanical rosehip oil infused with squalane and 24K micro-gold peptides to deeply hydrate and prep skin for flawless makeup application.',
+    image: `${import.meta.env.BASE_URL}images/bread-gift-box.jpg`,
+    description: 'A carefully packed bread gift box with a selection of freshly baked treats.',
     shades: []
   },
   {
     id: 'p4',
-    name: 'Cashmere Eyeshadow Palette',
-    category: 'Palettes',
-    tag: 'Makeup',
+    name: 'Chocolate Chunk Loaf',
+    category: 'Loaves',
+    tag: 'Bestsellers',
     price: 56,
     stock: 35,
     rating: 4.7,
     reviews: 94,
     badge: 'Limited',
-    image: 'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=800&q=80',
-    description: '12 curated nude, rosewood, and champagne shades in buttery matte, satin, and metallic finishes that blend effortlessly.',
-    shades: ['#E8D5CC', '#C49A83', '#8E6254', '#4A312C']
+    image: `${import.meta.env.BASE_URL}images/bread-chocolate-loaf.jpg`,
+    description: 'A soft chocolate loaf finished with generous chocolate chunks.',
+    shades: []
   },
   {
     id: 'p5',
-    name: 'Artisan Kabuki Brush Set',
-    category: 'Brushes',
-    tag: 'Makeup',
+    name: 'Chocolate Cookie Bread',
+    category: 'Cookies',
+    tag: 'New Arrivals',
     price: 85,
     stock: 15,
     rating: 4.9,
     reviews: 63,
     badge: 'Essential',
-    image: 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=800&q=80',
-    description: 'Five hand-sculpted vegan cashmere brushes designed for seamless buffing, sculpting, and precision detailing.',
+    image: `${import.meta.env.BASE_URL}images/bread-cookie-1.jpg`,
+    description: 'A chewy chocolate cookie bread made in small batches.',
     shades: []
   },
   {
     id: 'p6',
-    name: 'Fleur de Nuit Eau de Parfum',
-    category: 'Fragrance',
+    name: 'Oreo Chocolate Cookie',
+    category: 'Cookies',
     tag: 'New Arrivals',
     price: 125,
     stock: 11,
     rating: 4.9,
     reviews: 47,
     badge: 'New',
-    image: 'https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=800&q=80',
-    description: 'An intimate floral amber fragrance blending Damask rose, warm vanilla bourbon, white musk, and bergamot zest.',
+    image: `${import.meta.env.BASE_URL}images/bread-cookie-2.jpg`,
+    description: 'A soft cookie with chocolate chips and Oreo-style pieces.',
     shades: []
   },
   {
     id: 'p7',
-    name: 'Hydra-Plump Lip Oil',
-    category: 'Lipstick',
-    tag: 'Skincare',
+    name: 'Chocolate Chip Cookie',
+    category: 'Cookies',
+    tag: 'Breads',
     price: 32,
     stock: 60,
     rating: 4.8,
     reviews: 152,
     badge: 'Trending',
-    image: 'https://images.unsplash.com/photo-1629198688000-71f23e745b6e?auto=format&fit=crop&w=800&q=80',
-    description: 'A cushiony, non-sticky lip treatment oil that delivers mirror-like shine and lasting botanical moisture.',
-    shades: ['#F4C2C2', '#E28C8C', '#C47A6C']
+    image: `${import.meta.env.BASE_URL}images/bread-cookie-3.jpg`,
+    description: 'A golden chocolate chip cookie with a soft centre.',
+    shades: []
   },
   {
     id: 'p8',
-    name: 'Botanical Cleansing Balm',
-    category: 'Skincare',
-    tag: 'Skincare',
+    name: 'Nut-Topped Cookie Bread',
+    category: 'Cookies',
+    tag: 'Cookies',
     price: 48,
     stock: 24,
     rating: 4.9,
     reviews: 71,
     badge: '',
-    image: 'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=800&q=80',
-    description: 'A silky sorbet-to-oil balm that melts away waterproof makeup and daily impurities while soothing sensitive skin.',
+    image: `${import.meta.env.BASE_URL}images/bread-cookie-4.jpg`,
+    description: 'A crunchy nut-topped cookie bread baked fresh.',
     shades: []
   }
 ];
 
 const INITIAL_CATEGORIES = [
-  { id: 'c1', name: 'Lipstick', count: '18 Items', image: 'https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=500&q=80' },
-  { id: 'c2', name: 'Foundation', count: '12 Items', image: 'https://images.unsplash.com/photo-1631729371254-42c2892f0e6e?auto=format&fit=crop&w=500&q=80' },
-  { id: 'c3', name: 'Skincare', count: '24 Items', image: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=500&q=80' },
-  { id: 'c4', name: 'Brushes', count: '15 Items', image: 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=500&q=80' },
-  { id: 'c5', name: 'Palettes', count: '9 Items', image: 'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=500&q=80' },
-  { id: 'c6', name: 'Fragrance', count: '7 Items', image: 'https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=500&q=80' },
+  { id: 'c1', name: 'Bread', count: '1 Item', image: `${import.meta.env.BASE_URL}images/bread-chocolate-chip.jpg` },
+  { id: 'c2', name: 'Loaves', count: '2 Items', image: `${import.meta.env.BASE_URL}images/bread-nut-loaf.jpg` },
+  { id: 'c3', name: 'Cookies', count: '4 Items', image: `${import.meta.env.BASE_URL}images/bread-cookie-1.jpg` },
+  { id: 'c4', name: 'Gift Boxes', count: '1 Item', image: `${import.meta.env.BASE_URL}images/bread-gift-box.jpg` },
 ];
 
 const INITIAL_ORDERS = [
@@ -355,7 +353,7 @@ const INITIAL_PAGES = {
       bgColor: '#F8F0EC',
       textColor: '#1A1A1A',
       align: 'left',
-      imageUrl: 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=1400&q=80'
+      imageUrl: `${import.meta.env.BASE_URL}images/bread-gift-box.jpg`
     },
     {
       id: 'b-cat-1',
@@ -392,7 +390,7 @@ const INITIAL_PAGES = {
       bgColor: '#F8F0EC',
       textColor: '#1A1A1A',
       align: 'left',
-      imageUrl: 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=1000&q=80'
+      imageUrl: `${import.meta.env.BASE_URL}images/bread-nut-loaf.jpg`
     },
     {
       id: 'b-test-1',
@@ -444,7 +442,7 @@ const INITIAL_PAGES = {
       bgColor: '#F8F0EC',
       textColor: '#1A1A1A',
       align: 'left',
-      imageUrl: 'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=1000&q=80'
+      imageUrl: `${import.meta.env.BASE_URL}images/bread-chocolate-loaf.jpg`
     },
     {
       id: 'b-test-about',
@@ -489,10 +487,10 @@ const SALES_CHART_DATA = [
 ];
 
 const WIDGET_LIBRARY = [
-  { type: 'hero', label: 'Hero Banner', icon: ImageIcon, defaultData: { title: 'New Season Beauty', subtitle: 'Elevated textures and radiant hues designed to illuminate.', buttonText: 'Shop Now', bgColor: '#F8F0EC', textColor: '#1A1A1A', align: 'left', imageUrl: 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=1400&q=80' } },
+  { type: 'hero', label: 'Hero Banner', icon: ImageIcon, defaultData: { title: 'Freshly Baked Bread', subtitle: 'Soft, delicious bread baked fresh for every order.', buttonText: 'Shop Now', bgColor: '#F8F0EC', textColor: '#1A1A1A', align: 'left', imageUrl: `${import.meta.env.BASE_URL}images/bread-gift-box.jpg` } },
   { type: 'products', label: 'Product Grid', icon: LayoutGrid, defaultData: { title: 'Curated Favorites', subtitle: 'Filterable luxury cosmetics grid synced with your inventory.', bgColor: '#FFFFFF', textColor: '#1A1A1A', align: 'center' } },
   { type: 'categories', label: 'Category Strip', icon: Layers, defaultData: { title: 'Explore Categories', subtitle: 'Discover formulas tailored to your routine.', bgColor: '#FFFFFF', textColor: '#1A1A1A', align: 'center' } },
-  { type: 'editorial', label: 'Image + Text Split', icon: FileText, defaultData: { title: 'Editorial Story', subtitle: 'Share the inspiration and ingredients behind your collection.', buttonText: 'Learn More', bgColor: '#F8F0EC', textColor: '#1A1A1A', align: 'left', imageUrl: 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=1000&q=80' } },
+  { type: 'editorial', label: 'Image + Text Split', icon: FileText, defaultData: { title: 'Fresh from the Oven', subtitle: 'Every loaf is baked fresh with care and packed for delivery.', buttonText: 'Learn More', bgColor: '#F8F0EC', textColor: '#1A1A1A', align: 'left', imageUrl: `${import.meta.env.BASE_URL}images/bread-nut-loaf.jpg` } },
   { type: 'announcement', label: 'Announcement Strip', icon: Megaphone, defaultData: { title: 'Limited Time: Free Gift on Orders Over ₦100', subtitle: 'No code required.', bgColor: '#1A1A1A', textColor: '#FFFFFF', align: 'center' } },
   { type: 'testimonial', label: 'Testimonial Block', icon: MessageSquareQuote, defaultData: { title: '“Unmatched elegance and effortless wear from morning to midnight.”', subtitle: '— Allure Beauty Review', bgColor: '#F8F0EC', textColor: '#1A1A1A', align: 'center' } },
   { type: 'newsletter', label: 'Newsletter Section', icon: Mail, defaultData: { title: 'Be the First to Know', subtitle: 'Subscribe for private launches and beauty tips.', buttonText: 'Subscribe', bgColor: '#E8D5CC', textColor: '#1A1A1A', align: 'center' } },
@@ -517,12 +515,12 @@ export default function App({ initialMode = 'storefront' }) {
   const [mode, setMode] = useState(initialMode);
 
   // Persisted State
-  const [settings, setSettings] = useState(() => loadStorage('lumiere_settings_v2', INITIAL_SETTINGS));
-  const [products, setProducts] = useState(() => loadStorage('lumiere_products_v2', INITIAL_PRODUCTS));
+  const [settings, setSettings] = useState(() => loadStorage('lumiere_settings_v3', INITIAL_SETTINGS));
+  const [products, setProducts] = useState(() => loadStorage('lumiere_products_v3', INITIAL_PRODUCTS));
   const [orders, setOrders] = useState(() => loadStorage('lumiere_orders_v2', INITIAL_ORDERS));
   const [customers, setCustomers] = useState(() => loadStorage('lumiere_customers_v2', INITIAL_CUSTOMERS));
   const [users, setUsers] = useState(() => loadStorage('lumiere_users_v2', INITIAL_USERS));
-  const [pages, setPages] = useState(() => loadStorage('lumiere_pages_v2', INITIAL_PAGES));
+  const [pages, setPages] = useState(() => loadStorage('lumiere_pages_v3', INITIAL_PAGES));
 
   // Active User for Role Simulator
   const [activeUserId, setActiveUserId] = useState('u1');
@@ -564,12 +562,12 @@ export default function App({ initialMode = 'storefront' }) {
   };
 
   // Persist to localStorage
-  useEffect(() => { localStorage.setItem('lumiere_settings_v2', JSON.stringify(settings)); }, [settings]);
-  useEffect(() => { localStorage.setItem('lumiere_products_v2', JSON.stringify(products)); }, [products]);
+  useEffect(() => { localStorage.setItem('lumiere_settings_v3', JSON.stringify(settings)); }, [settings]);
+  useEffect(() => { localStorage.setItem('lumiere_products_v3', JSON.stringify(products)); }, [products]);
   useEffect(() => { localStorage.setItem('lumiere_orders_v2', JSON.stringify(orders)); }, [orders]);
   useEffect(() => { localStorage.setItem('lumiere_customers_v2', JSON.stringify(customers)); }, [customers]);
   useEffect(() => { localStorage.setItem('lumiere_users_v2', JSON.stringify(users)); }, [users]);
-  useEffect(() => { localStorage.setItem('lumiere_pages_v2', JSON.stringify(pages)); }, [pages]);
+  useEffect(() => { localStorage.setItem('lumiere_pages_v3', JSON.stringify(pages)); }, [pages]);
 
   useEffect(() => {
     let scrollTimer;
@@ -1137,7 +1135,7 @@ function StorefrontView({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => { setSearchQuery(e.target.value); if (activePage !== 'Shop') setActivePage('Shop'); }}
-                placeholder="Search lipsticks, foundations, serums..."
+                placeholder="Search bread, cookies, loaves..."
                 className="flex-1 text-sm outline-none bg-transparent"
                 autoFocus
               />
@@ -1177,13 +1175,13 @@ function StorefrontView({
           <div className="space-y-4">
             <div className="font-serif-luxury text-2xl tracking-[0.2em] text-white">{settings.storeName}</div>
             <p className="text-sm text-white/60 leading-relaxed">
-              Modern luxury cosmetics formulated with botanical care and timeless Parisian elegance.
+              Freshly baked bread and sweet treats, carefully prepared and delivered with care.
             </p>
           </div>
           <div>
             <h4 className="text-xs uppercase tracking-[0.18em] text-[#E8D5CC] font-semibold mb-4">Boutique</h4>
             <ul className="space-y-2.5 text-sm">
-              {['Lipstick', 'Foundation', 'Skincare', 'Palettes', 'Fragrance'].map(cat => (
+              {['Bread', 'Loaves', 'Cookies', 'Gift Boxes'].map(cat => (
                 <li key={cat}>
                   <button
                     onClick={() => { setProductFilter(cat); setActivePage('Shop'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
@@ -1261,7 +1259,7 @@ function PageBlockRenderer({
             </div>
             <div className="h-[360px] lg:h-full w-full relative overflow-hidden">
               <img
-                src={block.imageUrl || 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=1400&q=80'}
+                src={block.imageUrl || `${import.meta.env.BASE_URL}images/bread-gift-box.jpg`}
                 alt={block.title}
                 className="w-full h-full object-cover"
               />
@@ -1296,7 +1294,7 @@ function PageBlockRenderer({
       );
 
     case 'products':
-      const filterTabs = ['All', 'Bestsellers', 'New Arrivals', 'Skincare', 'Makeup'];
+      const filterTabs = ['All', 'Bestsellers', 'New Arrivals', 'Bread', 'Cookies'];
       return (
         <section style={{ backgroundColor: block.bgColor, color: block.textColor }} className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8">
           <div className="max-w-7xl mx-auto">
@@ -1388,7 +1386,7 @@ function PageBlockRenderer({
           <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
             <div className="aspect-[4/3] overflow-hidden bg-white shadow-sm">
               <img
-                src={block.imageUrl || 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=1000&q=80'}
+                src={block.imageUrl || `${import.meta.env.BASE_URL}images/bread-nut-loaf.jpg`}
                 alt={block.title}
                 className="w-full h-full object-cover"
               />
@@ -2675,8 +2673,8 @@ function QuickViewModal({ product, onClose, onAddToCart, isWishlisted, toggleWis
 
 function ProductModal({ product, onClose, onSave }) {
   const [form, setForm] = useState(product || {
-    name: '', category: 'Lipstick', tag: 'New Arrivals', price: 45, stock: 20, badge: 'New',
-    image: 'https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=800&q=80',
+    name: '', category: 'Bread', tag: 'New Arrivals', price: 45, stock: 20, badge: 'New',
+    image: `${import.meta.env.BASE_URL}images/bread-chocolate-chip.jpg`,
     description: '',
     options: ['Standard'],
     additionalImages: []
@@ -2722,7 +2720,7 @@ function ProductModal({ product, onClose, onSave }) {
           <div>
             <label className="text-xs text-gray-500">Category</label>
             <select value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} className="w-full border rounded-lg px-3 py-2 mt-1">
-              {['Lipstick', 'Foundation', 'Skincare', 'Brushes', 'Palettes', 'Fragrance'].map(c => <option key={c} value={c}>{c}</option>)}
+              {['Bread', 'Loaves', 'Cookies', 'Gift Boxes'].map(c => <option key={c} value={c}>{c}</option>)}
             </select>
           </div>
           <div>
