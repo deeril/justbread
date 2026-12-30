@@ -349,6 +349,7 @@ const INITIAL_PAGES = {
       type: 'hero',
       title: 'Radiance, Redefined.',
       subtitle: 'Discover our new Velvet Matte & Rose Glow collection — crafted with clean botanical pigments for effortless, luminous beauty.',
+      eyebrow: 'New Collection 2026',
       buttonText: 'Shop The Collection',
       bgColor: '#F8F0EC',
       textColor: '#1A1A1A',
@@ -386,6 +387,7 @@ const INITIAL_PAGES = {
       type: 'editorial',
       title: 'The Art of Clean Luxury',
       subtitle: 'Every formula is dermatologist-tested, cruelty-free, and enriched with cold-pressed plant oils. No compromises between performance and skin wellness.',
+      eyebrow: 'Atelier Journal',
       buttonText: 'Explore Our Philosophy',
       bgColor: '#F8F0EC',
       textColor: '#1A1A1A',
@@ -1239,7 +1241,7 @@ function PageBlockRenderer({
           <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 min-h-[520px] items-center">
             <div className={`px-6 sm:px-12 lg:px-16 py-16 flex flex-col justify-center gap-6 ${alignClass}`}>
               <span className="text-[11px] uppercase tracking-[0.25em] font-semibold" style={{ color: settings.accentColor }}>
-                New Collection 2026
+                {block.eyebrow || 'New Collection 2026'}
               </span>
               <h1 className="font-serif-luxury text-4xl sm:text-5xl lg:text-6xl leading-[1.1] font-medium">
                 {block.title}
@@ -1393,7 +1395,7 @@ function PageBlockRenderer({
             </div>
             <div className={`flex flex-col gap-5 ${alignClass}`}>
               <span className="text-[11px] uppercase tracking-[0.22em] font-semibold" style={{ color: settings.accentColor }}>
-                Atelier Journal
+                {block.eyebrow || 'Atelier Journal'}
               </span>
               <h2 className="font-serif-luxury text-3xl sm:text-4xl leading-tight">{block.title}</h2>
               <p className="text-sm sm:text-base opacity-80 leading-relaxed max-w-lg">{block.subtitle}</p>
@@ -2210,7 +2212,41 @@ function VisualBuilder({
           </div>
         ) : selectedBlock ? (
           <div className="p-4 space-y-3">
-            {['title', 'subtitle', 'buttonText'].map(field => field in selectedBlock && <label key={field} className="block text-xs text-gray-500">{field}<input value={selectedBlock[field]} onChange={event => updateBlock(selectedBlock.id, { [field]: event.target.value })} className="w-full border rounded px-2 py-2 mt-1 text-sm" /></label>)}
+            {['title', 'subtitle', 'buttonText'].map(field => field in selectedBlock && (
+              <label key={field} className="block text-xs text-gray-500">
+                {field === 'buttonText' ? 'Button Text' : field === 'subtitle' ? 'Description Text' : 'Section Title'}
+                <textarea
+                  value={selectedBlock[field] || ''}
+                  onChange={event => updateBlock(selectedBlock.id, { [field]: event.target.value })}
+                  className="w-full border rounded px-2 py-2 mt-1 text-sm"
+                  rows={field === 'title' ? 2 : 3}
+                />
+              </label>
+            ))}
+            {['hero', 'editorial'].includes(selectedBlock.type) && (
+              <>
+                <label className="block text-xs text-gray-500">
+                  Section Label
+                  <input
+                    value={selectedBlock.eyebrow || ''}
+                    onChange={event => updateBlock(selectedBlock.id, { eyebrow: event.target.value })}
+                    className="w-full border rounded px-2 py-2 mt-1 text-sm"
+                  />
+                </label>
+                <label className="block text-xs text-gray-500">
+                  Section Image URL
+                  <input
+                    value={selectedBlock.imageUrl || ''}
+                    onChange={event => updateBlock(selectedBlock.id, { imageUrl: event.target.value })}
+                    className="w-full border rounded px-2 py-2 mt-1 text-sm"
+                    placeholder="https://example.com/image.jpg"
+                  />
+                  {selectedBlock.imageUrl && (
+                    <img src={selectedBlock.imageUrl} alt="Section preview" className="mt-2 w-full h-32 object-cover rounded border" />
+                  )}
+                </label>
+              </>
+            )}
             {selectedBlock.type === 'categories' && (
               <>
                 {[
