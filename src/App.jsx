@@ -2505,6 +2505,19 @@ function CartDrawer({ isOpen, onClose, cart, updateQty, subtotal, accentColor, p
 
         {cart.length > 0 && (
           <div className="p-6 sm:p-10 border-l bg-[#FAF6F4] space-y-4 lg:sticky lg:top-0 lg:h-fit">
+            <h4 className="text-sm font-semibold uppercase tracking-[0.12em]">Order Summary</h4>
+            <div className="divide-y divide-gray-200 border-y border-gray-200">
+              {cart.map(item => (
+                <div key={item.id} className="py-3 flex gap-3">
+                  <img src={item.image} alt={item.name} className="w-16 h-16 object-cover border" />
+                  <div className="min-w-0 flex-1">
+                    <div className="text-sm font-medium truncate">{item.name}</div>
+                    <div className="text-xs text-gray-500 mt-1">Qty: {item.qty}</div>
+                  </div>
+                  <div className="text-sm font-semibold">₦{item.price * item.qty}</div>
+                </div>
+              ))}
+            </div>
             <div className="flex justify-between text-sm">
               <span className="text-gray-600">Order Total</span>
               <span className="font-semibold text-base">₦{subtotal}</span>
