@@ -39,6 +39,7 @@ const INITIAL_SETTINGS = {
   announcementColor: '#FFFFFF',
   accentColor: '#FF1493',
   softBg: '#F8F0EC',
+  paystackApiUrl: '/api',
   footerEmail: 'concierge@lumierebeauty.com',
   footerPhone: '+234 800 123 4567',
   footerAddress: '42 Allen Avenue, Ikeja, Lagos, Nigeria',
@@ -572,6 +573,31 @@ export default function App({ initialMode = 'storefront' }) {
   useEffect(() => { localStorage.setItem('lumiere_pages_v3', JSON.stringify(pages)); }, [pages]);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const reference = params.get('paystack_reference') || params.get('reference') || params.get('trxref');
+    if (!reference) return;
+
+    const apiUrl = (settings.paystackApiUrl || '/api').replace(/\/$/, '');
+    fetch(`${apiUrl}/paystack/verify/${encodeURIComponent(reference)}`)
+      .then(response => response.json())
+      .then(result => {
+        if (result.data?.status === 'success') {
+          setOrders(current => current.map(order =>
+            order.paystackReference === reference ? { ...order, paymentStatus: 'Paid', status: 'Confirmed' } : order
+          ));
+          setCustomers(current => current.map(customer =>
+            current.some(order => order.paystackReference === reference && order.customerEmail === customer.email)
+              ? { ...customer, paid: true }
+              : customer
+          ));
+          notify('Payment verified successfully.');
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      })
+      .catch(() => notify('Could not verify the payment yet.', 'error'));
+  }, [settings.paystackApiUrl]);
+
+  useEffect(() => {
     let scrollTimer;
     const handleScroll = () => {
       const buttons = document.querySelectorAll('.buy-now-scroll-bounce');
@@ -610,9 +636,10 @@ export default function App({ initialMode = 'storefront' }) {
   };
 
   // Simulated Lagos Checkout -> Creates real order categorized by Lagos Zone
-  const handleCheckout = (checkoutData) => {
+  const handleCheckout = async (checkoutData) => {
     if (cart.length === 0) return;
     const newOrderId = `ORD-${1046 + orders.length}`;
+    const paystackReference = `JB-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
     const newOrder = {
       id: newOrderId,
       customerName: checkoutData.name || 'Guest Customer',
@@ -627,6 +654,7 @@ export default function App({ initialMode = 'storefront' }) {
       date: new Date().toISOString().split('T')[0],
       total: cartSubtotal,
       paymentStatus: checkoutData.paymentStatus || 'Pending',
+      paystackReference,
       deliveryStatus: 'Not Delivered',
       status: 'Pending',
       items: cart.map(i => ({ name: i.name, qty: i.qty, price: i.price }))
@@ -651,9 +679,35 @@ export default function App({ initialMode = 'storefront' }) {
       }, ...prev];
     });
 
-    setCart([]);
-    setIsCartOpen(false);
-    notify(`Order ${newOrderId} placed under ${newOrder.zone} Zone (${newOrder.paymentStatus})!`);
+    try {
+      const apiUrl = (settings.paystackApiUrl || '/api').replace(/\/$/, '');
+      const callbackUrl = `${window.location.origin}${window.location.pathname}`;
+      const response = await fetch(`${apiUrl}/paystack/initialize`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: checkoutData.email,
+          amount: cartSubtotal,
+          reference: paystackReference,
+          callbackUrl,
+          channels: checkoutData.channels,
+          metadata: {
+            order_id: newOrderId,
+            customer_name: checkoutData.name,
+            customer_phone: checkoutData.phone,
+          },
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.data?.authorization_url) {
+        throw new Error(result.error || 'Could not start Paystack payment.');
+      }
+      setCart([]);
+      setIsCartOpen(false);
+      window.location.assign(result.data.authorization_url);
+    } catch (error) {
+      notify(error.message, 'error');
+    }
   };
 
   // Update an existing order (used by Customer Care, Logistics Manager, Admin)
@@ -946,6 +1000,7 @@ export default function App({ initialMode = 'storefront' }) {
         updateQty={updateCartQty}
         subtotal={cartSubtotal}
         accentColor={settings.accentColor}
+        paystackApiUrl={settings.paystackApiUrl}
         defaultZone={selectedStoreZone !== 'All Zones' ? selectedStoreZone : 'Lekki'}
         onCheckout={handleCheckout}
       />
@@ -2084,8 +2139,9 @@ function AdminDashboard({
                       <input type="text" value={settings.paystackPublicKey || ''} onChange={e => setSettings({ ...settings, paystackPublicKey: e.target.value })} className="w-full border rounded-lg px-3 py-2 text-sm font-mono" />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Paystack Secret Key</label>
-                      <input type="password" value={settings.paystackSecretKey || ''} onChange={e => setSettings({ ...settings, paystackSecretKey: e.target.value })} className="w-full border rounded-lg px-3 py-2 text-sm font-mono" />
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Payment API URL</label>
+                      <input type="text" value={settings.paystackApiUrl || '/api'} onChange={e => setSettings({ ...settings, paystackApiUrl: e.target.value })} className="w-full border rounded-lg px-3 py-2 text-sm font-mono" />
+                      <p className="mt-1 text-[11px] text-gray-500">Use the secure Node.js API URL. Never enter the secret key here.</p>
                     </div>
                     <div>
                       <label className="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Webhook URL</label>
@@ -2302,7 +2358,7 @@ function VisualBuilder({
   );
 }
 
-function CartDrawer({ isOpen, onClose, cart, updateQty, subtotal, accentColor, defaultZone = 'Lekki', onCheckout }) {
+function CartDrawer({ isOpen, onClose, cart, updateQty, subtotal, accentColor, paystackApiUrl, defaultZone = 'Lekki', onCheckout }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -2312,6 +2368,7 @@ function CartDrawer({ isOpen, onClose, cart, updateQty, subtotal, accentColor, d
   const [pickupHub, setPickupHub] = useState(PICKUP_HUBS[0]);
   const [timeFrame, setTimeFrame] = useState(TIME_FRAMES[1]);
   const [paymentStatus, setPaymentStatus] = useState('Pending');
+  const [paymentChannel, setPaymentChannel] = useState('all');
   const [step, setStep] = useState('checkout'); // Start cleanly on Buy Now checkout view
 
   useEffect(() => {
@@ -2343,7 +2400,12 @@ function CartDrawer({ isOpen, onClose, cart, updateQty, subtotal, accentColor, d
               id="checkout-form"
               onSubmit={(e) => {
                 e.preventDefault();
-                onCheckout({ name, email, phone, fulfillment, zone, address, pickupHub, timeFrame, paymentStatus });
+                onCheckout({
+                  name, email, phone, fulfillment, zone, address, pickupHub, timeFrame, paymentStatus,
+                  channels: paymentChannel === 'all'
+                    ? ['card', 'bank', 'ussd', 'bank_transfer', 'mobile_money']
+                    : [paymentChannel],
+                });
                 setName(''); setEmail(''); setPhone(''); setAddress('');
               }}
               className="space-y-4 text-sm"
@@ -2421,6 +2483,18 @@ function CartDrawer({ isOpen, onClose, cart, updateQty, subtotal, accentColor, d
                 <label className="block text-xs uppercase tracking-wider text-gray-500 mb-1">2-Hour Delivery Time Frame</label>
                 <select value={timeFrame} onChange={e => setTimeFrame(e.target.value)} className="w-full border rounded-lg px-3 py-2 text-sm bg-white">
                   {TIME_FRAMES.map(tf => <option key={tf} value={tf}>{tf}</option>)}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs uppercase tracking-wider text-gray-500 mb-1">Payment Method</label>
+                <select value={paymentChannel} onChange={e => setPaymentChannel(e.target.value)} className="w-full border rounded-lg px-3 py-2 text-sm bg-white">
+                  <option value="all">All Nigeria Payment Methods</option>
+                  <option value="card">Debit / Credit Card</option>
+                  <option value="bank_transfer">Bank Transfer</option>
+                  <option value="bank">Bank Account</option>
+                  <option value="ussd">USSD</option>
+                  <option value="mobile_money">Mobile Money</option>
                 </select>
               </div>
 
