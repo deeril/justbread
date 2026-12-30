@@ -2387,7 +2387,6 @@ function CartDrawer({ isOpen, onClose, cart, updateQty, subtotal, accentColor, p
   const [pickupHub, setPickupHub] = useState(PICKUP_HUBS[0]);
   const [timeFrame, setTimeFrame] = useState(TIME_FRAMES[1]);
   const [paymentStatus, setPaymentStatus] = useState('Pending');
-  const [paymentChannel, setPaymentChannel] = useState('all');
   const [step, setStep] = useState('checkout'); // Start cleanly on Buy Now checkout view
 
   useEffect(() => {
@@ -2422,9 +2421,7 @@ function CartDrawer({ isOpen, onClose, cart, updateQty, subtotal, accentColor, p
                 e.preventDefault();
                 onCheckout({
                   name, email, phone, fulfillment, zone, address, pickupHub, timeFrame, paymentStatus,
-                  channels: paymentChannel === 'all'
-                    ? ['card', 'bank', 'ussd', 'bank_transfer', 'mobile_money']
-                    : [paymentChannel],
+                  channels: ['card', 'bank', 'ussd', 'bank_transfer', 'mobile_money'],
                 });
                 setName(''); setEmail(''); setPhone(''); setAddress('');
               }}
@@ -2503,18 +2500,6 @@ function CartDrawer({ isOpen, onClose, cart, updateQty, subtotal, accentColor, p
                 <label className="block text-xs uppercase tracking-wider text-gray-500 mb-1">2-Hour Delivery Time Frame</label>
                 <select value={timeFrame} onChange={e => setTimeFrame(e.target.value)} className="w-full border rounded-lg px-3 py-2 text-sm bg-white">
                   {TIME_FRAMES.map(tf => <option key={tf} value={tf}>{tf}</option>)}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs uppercase tracking-wider text-gray-500 mb-1">Payment Method</label>
-                <select value={paymentChannel} onChange={e => setPaymentChannel(e.target.value)} className="w-full border rounded-lg px-3 py-2 text-sm bg-white">
-                  <option value="all">All Nigeria Payment Methods</option>
-                  <option value="card">Debit / Credit Card</option>
-                  <option value="bank_transfer">Bank Transfer</option>
-                  <option value="bank">Bank Account</option>
-                  <option value="ussd">USSD</option>
-                  <option value="mobile_money">Mobile Money</option>
                 </select>
               </div>
 
