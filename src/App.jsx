@@ -1585,6 +1585,7 @@ function AdminDashboard({
     { id: 'orders', label: 'Orders / Sales', icon: ShoppingCart, allowed: perms.manageOrders },
     { id: 'riders', label: 'Riders & Logistics', icon: Truck, allowed: perms.view_riders_dashboard },
     { id: 'products', label: 'Products', icon: Package, allowed: perms.manageProducts },
+    { id: 'delivery', label: 'Delivery Settings', icon: Truck, allowed: perms.manageProducts },
     { id: 'coupons', label: 'Coupons', icon: Tag, allowed: perms.manageProducts },
     { id: 'customers', label: 'Customers', icon: Users, allowed: perms.viewAnalytics || perms.manageOrders },
     { id: 'pages', label: 'Pages & Shareable', icon: FileText, allowed: perms.editPages || perms.manageOrders },
@@ -2064,6 +2065,38 @@ function AdminDashboard({
                 </div>
               );
 
+            case 'delivery':
+              return (
+                <div className="max-w-2xl space-y-6">
+                  <div>
+                    <h1 className="text-2xl font-semibold">Delivery Settings</h1>
+                    <p className="text-sm text-gray-500">Set the delivery fee and choose which products qualify for free delivery.</p>
+                  </div>
+                  <div className="bg-white border rounded-xl p-6 space-y-5">
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Delivery Cost (₦)</label>
+                      <input type="number" min="0" value={settings.deliveryFee || 0} onChange={e => setSettings({ ...settings, deliveryFee: Number(e.target.value) })} className="w-full border rounded-lg px-3 py-2 text-sm" />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Delivery Label</label>
+                      <input value={settings.deliveryLabel || 'Delivery'} onChange={e => setSettings({ ...settings, deliveryLabel: e.target.value })} className="w-full border rounded-lg px-3 py-2 text-sm" />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">Free Delivery Products</label>
+                      <div className="space-y-2">
+                        {products.map(product => (
+                          <label key={product.id} className="flex items-center gap-2 text-sm border rounded-lg px-3 py-2">
+                            <input type="checkbox" checked={!!product.freeDelivery} onChange={e => setProducts(current => current.map(item => item.id === product.id ? { ...item, freeDelivery: e.target.checked } : item))} />
+                            <span>{product.name}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                    <button onClick={() => notify('Delivery settings saved!')} className="px-5 py-2.5 bg-[#1A1A1A] text-white rounded-lg text-sm">Save Delivery Settings</button>
+                  </div>
+                </div>
+              );
+
             case 'coupons':
               return (
                 <div className="max-w-3xl space-y-6">
@@ -2084,18 +2117,23 @@ function AdminDashboard({
                       </select>
                       <input id="new-coupon-value" type="number" min="0" placeholder="Value" className="border rounded-lg px-3 py-2 text-sm" />
                     </div>
+                    <select id="new-coupon-product" className="w-full border rounded-lg px-3 py-2 text-sm">
+                      <option value="">All products</option>
+                      {products.map(product => <option key={product.id} value={product.id}>{product.name}</option>)}
+                    </select>
                     <button
                       onClick={() => {
                         const code = document.getElementById('new-coupon-code').value.trim().toUpperCase();
                         const type = document.getElementById('new-coupon-type').value;
                         const value = Number(document.getElementById('new-coupon-value').value);
+                        const productId = document.getElementById('new-coupon-product').value;
                         if (!code || value <= 0) {
                           notify('Enter a coupon name and value.', 'error');
                           return;
                         }
                         setSettings(current => ({
                           ...current,
-                          coupons: [...(current.coupons || []).filter(coupon => coupon.code !== code), { code, type, value, active: true }],
+                          coupons: [...(current.coupons || []).filter(coupon => coupon.code !== code), { code, type, value, productId, active: true }],
                         }));
                         document.getElementById('new-coupon-code').value = '';
                         document.getElementById('new-coupon-value').value = '';
@@ -2108,17 +2146,33 @@ function AdminDashboard({
                   </div>
                   <div className="bg-white border rounded-xl overflow-hidden">
                     {(settings.coupons || []).map(coupon => (
-                      <div key={coupon.code} className="p-4 border-b last:border-b-0 flex flex-wrap items-center gap-3">
-                        <div className="flex-1 min-w-32">
-                          <div className="font-semibold">{coupon.code}</div>
-                          <div className="text-xs text-gray-500">{coupon.type === 'percent' ? `${coupon.value}% off` : `₦${coupon.value} off`}</div>
+                      <div key={coupon.code} className="p-4 border-b last:border-b-0 grid grid-cols-1 sm:grid-cols-[1fr_140px_100px_1fr_auto] gap-2 items-end">
+                        <label className="text-xs text-gray-500">Coupon name
+                          <input value={coupon.code} onChange={e => setSettings(current => ({ ...current, coupons: current.coupons.map(item => item.code === coupon.code ? { ...item, code: e.target.value.toUpperCase() } : item) }))} className="mt-1 w-full border rounded px-2 py-1.5 text-sm text-gray-900" />
+                        </label>
+                        <label className="text-xs text-gray-500">Discount
+                          <input type="number" min="0" value={coupon.value} onChange={e => setSettings(current => ({ ...current, coupons: current.coupons.map(item => item.code === coupon.code ? { ...item, value: Number(e.target.value) } : item) }))} className="mt-1 w-full border rounded px-2 py-1.5 text-sm text-gray-900" />
+                        </label>
+                        <label className="text-xs text-gray-500">Type
+                          <select value={coupon.type} onChange={e => setSettings(current => ({ ...current, coupons: current.coupons.map(item => item.code === coupon.code ? { ...item, type: e.target.value } : item) }))} className="mt-1 w-full border rounded px-2 py-1.5 text-sm text-gray-900">
+                            <option value="percent">%</option>
+                            <option value="fixed">₦</option>
+                          </select>
+                        </label>
+                        <label className="text-xs text-gray-500">Applies to
+                          <select value={coupon.productId || ''} onChange={e => setSettings(current => ({ ...current, coupons: current.coupons.map(item => item.code === coupon.code ? { ...item, productId: e.target.value } : item) }))} className="mt-1 w-full border rounded px-2 py-1.5 text-sm text-gray-900">
+                            <option value="">All products</option>
+                            {products.map(product => <option key={product.id} value={product.id}>{product.name}</option>)}
+                          </select>
+                        </label>
+                        <div className="flex gap-2">
+                          <button onClick={() => setSettings(current => ({ ...current, coupons: current.coupons.map(item => item.code === coupon.code ? { ...item, active: !item.active } : item) }))} className={`px-3 py-1.5 rounded text-xs ${coupon.active ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-600'}`}>
+                            {coupon.active ? 'Active' : 'Inactive'}
+                          </button>
+                          <button onClick={() => setSettings(current => ({ ...current, coupons: current.coupons.filter(item => item.code !== coupon.code) }))} className="px-3 py-1.5 rounded text-xs text-red-600 border border-red-200">
+                            Delete
+                          </button>
                         </div>
-                        <button onClick={() => setSettings(current => ({ ...current, coupons: current.coupons.map(item => item.code === coupon.code ? { ...item, active: !item.active } : item) }))} className={`px-3 py-1.5 rounded text-xs ${coupon.active ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-600'}`}>
-                          {coupon.active ? 'Active' : 'Inactive'}
-                        </button>
-                        <button onClick={() => setSettings(current => ({ ...current, coupons: current.coupons.filter(item => item.code !== coupon.code) }))} className="px-3 py-1.5 rounded text-xs text-red-600 border border-red-200">
-                          Delete
-                        </button>
                       </div>
                     ))}
                     {!(settings.coupons || []).length && <p className="p-6 text-sm text-gray-500">No coupons added yet.</p>}
@@ -2472,10 +2526,11 @@ function CartDrawer({ isOpen, onClose, cart, updateQty, subtotal, coupons = [], 
   const [couponCode, setCouponCode] = useState('');
   const [couponError, setCouponError] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const effectiveDeliveryFee = cart.some(item => item.freeDelivery) ? 0 : deliveryFee;
   const discount = appliedCoupon?.type === 'percent'
     ? subtotal * (Number(appliedCoupon.value) / 100)
     : Number(appliedCoupon?.value || 0);
-  const checkoutTotal = Math.max(0, subtotal - discount) + deliveryFee;
+  const checkoutTotal = Math.max(0, subtotal - discount) + effectiveDeliveryFee;
   const [step, setStep] = useState('checkout'); // Start cleanly on Buy Now checkout view
 
   useEffect(() => {
@@ -2601,7 +2656,11 @@ function CartDrawer({ isOpen, onClose, cart, updateQty, subtotal, coupons = [], 
                   <button
                     type="button"
                     onClick={() => {
-                      const coupon = coupons.find(item => item.code?.toUpperCase() === couponCode.trim().toUpperCase() && item.active);
+                      const coupon = coupons.find(item =>
+                        item.code?.toUpperCase() === couponCode.trim().toUpperCase()
+                        && item.active
+                        && (!item.productId || cart.some(product => product.id === item.productId))
+                      );
                       if (!coupon) {
                         setAppliedCoupon(null);
                         setCouponError('Invalid or inactive coupon.');
@@ -2643,7 +2702,8 @@ function CartDrawer({ isOpen, onClose, cart, updateQty, subtotal, coupons = [], 
               <span className="font-semibold text-base">₦{checkoutTotal.toLocaleString()}</span>
             </div>
             {appliedCoupon && <div className="flex justify-between text-xs text-emerald-700"><span>Coupon discount</span><span>-₦{discount.toLocaleString()}</span></div>}
-            {deliveryFee > 0 && <div className="flex justify-between text-xs text-gray-500"><span>Delivery</span><span>₦{deliveryFee.toLocaleString()}</span></div>}
+            {effectiveDeliveryFee > 0 && <div className="flex justify-between text-xs text-gray-500"><span>Delivery</span><span>₦{effectiveDeliveryFee.toLocaleString()}</span></div>}
+            {cart.some(item => item.freeDelivery) && <div className="text-xs text-emerald-700">Free delivery applies to this order.</div>}
             <button
               type="submit"
               form="checkout-form"
@@ -3050,6 +3110,10 @@ function ProductModal({ product, onClose, onSave }) {
             />
             <p className="mt-1 text-[11px] text-gray-500">Separate options with commas.</p>
           </div>
+          <label className="col-span-2 flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={!!form.freeDelivery} onChange={e => setForm({ ...form, freeDelivery: e.target.checked })} />
+            Free delivery for this product
+          </label>
         </div>
         <div className="flex justify-end gap-2 pt-2">
           <button onClick={onClose} className="px-4 py-2 text-xs border rounded-lg">Cancel</button>
