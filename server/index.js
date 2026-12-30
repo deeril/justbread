@@ -74,8 +74,9 @@ async function paystackRequest(path, body) {
 
 function handleWebhook(request, response) {
   const signature = request.headers['x-paystack-signature'];
+  const webhookSecret = process.env.PAYSTACK_WEBHOOK_SECRET || paystackSecret;
   const expected = crypto
-    .createHmac('sha512', paystackSecret || '')
+    .createHmac('sha512', webhookSecret || '')
     .update(request.body)
     .digest('hex');
 
