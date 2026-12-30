@@ -6,7 +6,7 @@ import {
   Sparkles, Globe, LayoutDashboard, Edit3, AlertCircle, CheckCircle2,
   Search, Heart, ShoppingBag, Star, Lock, Plus, Trash2, X, LayoutGrid,
   Layers, Eye, FileText, Megaphone, MessageSquareQuote,
-  Mail, ShoppingCart, Package, Users, Palette, Shield, DollarSign, TrendingUp, Wheat
+  Mail, ShoppingCart, Package, Users, Palette, Shield,   DollarSign, TrendingUp, Wheat, Tag
 } from 'lucide-react';
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
@@ -40,6 +40,9 @@ const INITIAL_SETTINGS = {
   accentColor: '#FF1493',
   softBg: '#F8F0EC',
   paystackApiUrl: '/api',
+  coupons: [],
+  deliveryFee: 0,
+  deliveryLabel: 'Delivery',
   footerEmail: 'concierge@lumierebeauty.com',
   footerPhone: '+234 800 123 4567',
   footerAddress: '42 Allen Avenue, Ikeja, Lagos, Nigeria',
@@ -368,6 +371,8 @@ const INITIAL_PAGES = {
       sparklerText: 'Every loaf is baked fresh for every order.',
       shippingTitle: 'Fastest Bread Delivery',
       shippingText: 'We deliver fresh bread even at the shortest notice.',
+      deliveryFee: '0',
+      deliveryFeeLabel: 'Delivery Fee',
       deliveryCount: '5',
       deliveryLabel: 'Successful Bread Deliveries',
       bgColor: '#FFFFFF',
@@ -536,6 +541,7 @@ export default function App({ initialMode = 'storefront' }) {
   const [wishlist, setWishlist] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [pendingPayment, setPendingPayment] = useState(null);
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [quickViewProduct, setQuickViewProduct] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -653,7 +659,7 @@ export default function App({ initialMode = 'storefront' }) {
       fulfillment: checkoutData.fulfillment,
       timeFrame: checkoutData.timeFrame,
       date: new Date().toISOString().split('T')[0],
-      total: cartSubtotal,
+      total: checkoutData.total ?? cartSubtotal,
       paymentStatus: checkoutData.paymentStatus || 'Pending',
       paystackReference,
       deliveryStatus: 'Not Delivered',
@@ -688,7 +694,7 @@ export default function App({ initialMode = 'storefront' }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           email: checkoutData.email,
-          amount: cartSubtotal,
+          amount: checkoutData.total ?? cartSubtotal,
           reference: paystackReference,
           callbackUrl,
           channels: checkoutData.channels,
@@ -708,7 +714,7 @@ export default function App({ initialMode = 'storefront' }) {
       setPendingPayment({
         orderId: newOrderId,
         date: newOrder.date,
-        total: cartSubtotal,
+        total: checkoutData.total ?? cartSubtotal,
         authorizationUrl: result.data.authorization_url,
         reference: paystackReference,
       });
@@ -1007,6 +1013,8 @@ export default function App({ initialMode = 'storefront' }) {
         cart={cart}
         updateQty={updateCartQty}
         subtotal={cartSubtotal}
+        coupons={settings.coupons || []}
+        deliveryFee={Number(settings.deliveryFee || 0)}
         accentColor={settings.accentColor}
         paystackApiUrl={settings.paystackApiUrl}
         defaultZone={selectedStoreZone !== 'All Zones' ? selectedStoreZone : 'Lekki'}
@@ -1363,6 +1371,9 @@ function PageBlockRenderer({
                 </div>
               ))}
             </div>
+            <div className="mt-8 text-center text-sm font-medium" style={{ color: settings.accentColor }}>
+              {block.deliveryFeeLabel || 'Delivery'}: ₦{Number(block.deliveryFee || settings.deliveryFee || 0).toLocaleString()}
+            </div>
             <div className="mt-14 sm:mt-20 text-center">
               <div className="text-5xl sm:text-6xl font-semibold tracking-wide" style={{ color: settings.accentColor }}>{(Number(String(block.deliveryCount || '5').replace(/,/g, '')) || 5) + deliveredOrders}</div>
               <div className="mt-2 font-semibold text-lg sm:text-xl" style={{ color: settings.accentColor }}>{block.deliveryLabel || 'Successful Bread Deliveries'}</div>
@@ -1574,6 +1585,7 @@ function AdminDashboard({
     { id: 'orders', label: 'Orders / Sales', icon: ShoppingCart, allowed: perms.manageOrders },
     { id: 'riders', label: 'Riders & Logistics', icon: Truck, allowed: perms.view_riders_dashboard },
     { id: 'products', label: 'Products', icon: Package, allowed: perms.manageProducts },
+    { id: 'coupons', label: 'Coupons', icon: Tag, allowed: perms.manageProducts },
     { id: 'customers', label: 'Customers', icon: Users, allowed: perms.viewAnalytics || perms.manageOrders },
     { id: 'pages', label: 'Pages & Shareable', icon: FileText, allowed: perms.editPages || perms.manageOrders },
     { id: 'appearance', label: 'Appearance & WhatsApp', icon: Palette, allowed: perms.editPages || perms.manageProducts },
@@ -2052,6 +2064,68 @@ function AdminDashboard({
                 </div>
               );
 
+            case 'coupons':
+              return (
+                <div className="max-w-3xl space-y-6">
+                  <div>
+                    <h1 className="text-2xl font-semibold">Coupon Dashboard</h1>
+                    <p className="text-sm text-gray-500">Create coupon names and discounts for the storefront checkout.</p>
+                  </div>
+                  <div className="bg-white border rounded-xl p-6 space-y-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <input
+                        id="new-coupon-code"
+                        placeholder="Coupon name (e.g. BREAD10)"
+                        className="border rounded-lg px-3 py-2 text-sm"
+                      />
+                      <select id="new-coupon-type" className="border rounded-lg px-3 py-2 text-sm">
+                        <option value="percent">Percentage (%)</option>
+                        <option value="fixed">Fixed amount (₦)</option>
+                      </select>
+                      <input id="new-coupon-value" type="number" min="0" placeholder="Value" className="border rounded-lg px-3 py-2 text-sm" />
+                    </div>
+                    <button
+                      onClick={() => {
+                        const code = document.getElementById('new-coupon-code').value.trim().toUpperCase();
+                        const type = document.getElementById('new-coupon-type').value;
+                        const value = Number(document.getElementById('new-coupon-value').value);
+                        if (!code || value <= 0) {
+                          notify('Enter a coupon name and value.', 'error');
+                          return;
+                        }
+                        setSettings(current => ({
+                          ...current,
+                          coupons: [...(current.coupons || []).filter(coupon => coupon.code !== code), { code, type, value, active: true }],
+                        }));
+                        document.getElementById('new-coupon-code').value = '';
+                        document.getElementById('new-coupon-value').value = '';
+                        notify(`Coupon ${code} added.`);
+                      }}
+                      className="px-5 py-2.5 bg-[#1A1A1A] text-white rounded-lg text-sm"
+                    >
+                      Add Coupon
+                    </button>
+                  </div>
+                  <div className="bg-white border rounded-xl overflow-hidden">
+                    {(settings.coupons || []).map(coupon => (
+                      <div key={coupon.code} className="p-4 border-b last:border-b-0 flex flex-wrap items-center gap-3">
+                        <div className="flex-1 min-w-32">
+                          <div className="font-semibold">{coupon.code}</div>
+                          <div className="text-xs text-gray-500">{coupon.type === 'percent' ? `${coupon.value}% off` : `₦${coupon.value} off`}</div>
+                        </div>
+                        <button onClick={() => setSettings(current => ({ ...current, coupons: current.coupons.map(item => item.code === coupon.code ? { ...item, active: !item.active } : item) }))} className={`px-3 py-1.5 rounded text-xs ${coupon.active ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-600'}`}>
+                          {coupon.active ? 'Active' : 'Inactive'}
+                        </button>
+                        <button onClick={() => setSettings(current => ({ ...current, coupons: current.coupons.filter(item => item.code !== coupon.code) }))} className="px-3 py-1.5 rounded text-xs text-red-600 border border-red-200">
+                          Delete
+                        </button>
+                      </div>
+                    ))}
+                    {!(settings.coupons || []).length && <p className="p-6 text-sm text-gray-500">No coupons added yet.</p>}
+                  </div>
+                </div>
+              );
+
             case 'appearance':
               return (
                 <div className="max-w-2xl space-y-6">
@@ -2087,6 +2161,10 @@ function AdminDashboard({
                     <div>
                       <label className="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Store Logo Text</label>
                       <input type="text" value={settings.storeName} onChange={e => setSettings({ ...settings, storeName: e.target.value })} className="w-full border rounded-lg px-3 py-2 text-sm" />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Delivery Fee (₦)</label>
+                      <input type="number" min="0" value={settings.deliveryFee || 0} onChange={e => setSettings({ ...settings, deliveryFee: Number(e.target.value) })} className="w-full border rounded-lg px-3 py-2 text-sm" />
                     </div>
                     <button onClick={() => notify('Store & WhatsApp settings saved live!')} className="px-5 py-2.5 bg-[#1A1A1A] text-white text-sm rounded-lg font-medium">
                       Save Changes
@@ -2333,6 +2411,8 @@ function VisualBuilder({
                   ['sparklerText', 'Freshly Baked text'],
                   ['shippingTitle', 'Fastest Bread Delivery title'],
                   ['shippingText', 'Fastest Bread Delivery text'],
+                  ['deliveryFeeLabel', 'Delivery label'],
+                  ['deliveryFee', 'Delivery fee (₦)'],
                   ['deliveryCount', 'Starting delivery count'],
                   ['deliveryLabel', 'Delivery label'],
                 ].map(([field, label]) => (
@@ -2379,7 +2459,7 @@ function VisualBuilder({
   );
 }
 
-function CartDrawer({ isOpen, onClose, cart, updateQty, subtotal, accentColor, paystackApiUrl, defaultZone = 'Lekki', onCheckout }) {
+function CartDrawer({ isOpen, onClose, cart, updateQty, subtotal, coupons = [], deliveryFee = 0, accentColor, paystackApiUrl, defaultZone = 'Lekki', onCheckout }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -2389,6 +2469,13 @@ function CartDrawer({ isOpen, onClose, cart, updateQty, subtotal, accentColor, p
   const [pickupHub, setPickupHub] = useState(PICKUP_HUBS[0]);
   const [timeFrame, setTimeFrame] = useState(TIME_FRAMES[1]);
   const [paymentStatus, setPaymentStatus] = useState('Pending');
+  const [couponCode, setCouponCode] = useState('');
+  const [couponError, setCouponError] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const discount = appliedCoupon?.type === 'percent'
+    ? subtotal * (Number(appliedCoupon.value) / 100)
+    : Number(appliedCoupon?.value || 0);
+  const checkoutTotal = Math.max(0, subtotal - discount) + deliveryFee;
   const [step, setStep] = useState('checkout'); // Start cleanly on Buy Now checkout view
 
   useEffect(() => {
@@ -2424,6 +2511,8 @@ function CartDrawer({ isOpen, onClose, cart, updateQty, subtotal, accentColor, p
                 onCheckout({
                   name, email, phone, fulfillment, zone, address, pickupHub, timeFrame, paymentStatus,
                   channels: ['card', 'bank', 'ussd', 'bank_transfer', 'mobile_money'],
+                  total: checkoutTotal,
+                  couponCode: appliedCoupon?.code,
                 });
                 setName(''); setEmail(''); setPhone(''); setAddress('');
               }}
@@ -2505,6 +2594,31 @@ function CartDrawer({ isOpen, onClose, cart, updateQty, subtotal, accentColor, p
                 </select>
               </div>
 
+              <div>
+                <label className="block text-xs uppercase tracking-wider text-gray-500 mb-1">Coupon Code</label>
+                <div className="flex gap-2">
+                  <input value={couponCode} onChange={e => setCouponCode(e.target.value.toUpperCase())} placeholder="Enter coupon" className="min-w-0 flex-1 border rounded-lg px-3 py-2 text-sm" />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const coupon = coupons.find(item => item.code?.toUpperCase() === couponCode.trim().toUpperCase() && item.active);
+                      if (!coupon) {
+                        setAppliedCoupon(null);
+                        setCouponError('Invalid or inactive coupon.');
+                        return;
+                      }
+                      setAppliedCoupon(coupon);
+                      setCouponError('');
+                    }}
+                    className="px-4 border rounded-lg text-xs font-semibold"
+                  >
+                    Apply
+                  </button>
+                </div>
+                {couponError && <p className="mt-1 text-xs text-red-600">{couponError}</p>}
+                {appliedCoupon && <p className="mt-1 text-xs text-emerald-700">{appliedCoupon.code} applied</p>}
+              </div>
+
             </form>
           )}
         </div>
@@ -2526,15 +2640,17 @@ function CartDrawer({ isOpen, onClose, cart, updateQty, subtotal, accentColor, p
             </div>
             <div className="flex justify-between text-sm">
               <span className="text-gray-600">Order Total</span>
-              <span className="font-semibold text-base">₦{subtotal}</span>
+              <span className="font-semibold text-base">₦{checkoutTotal.toLocaleString()}</span>
             </div>
+            {appliedCoupon && <div className="flex justify-between text-xs text-emerald-700"><span>Coupon discount</span><span>-₦{discount.toLocaleString()}</span></div>}
+            {deliveryFee > 0 && <div className="flex justify-between text-xs text-gray-500"><span>Delivery</span><span>₦{deliveryFee.toLocaleString()}</span></div>}
             <button
               type="submit"
               form="checkout-form"
               className="w-full py-3.5 text-xs uppercase tracking-[0.18em] font-semibold text-white hover:opacity-90 transition"
               style={{ backgroundColor: accentColor }}
             >
-              Checkout &amp; Place Order — ₦{subtotal}
+              Checkout &amp; Place Order — ₦{checkoutTotal.toLocaleString()}
             </button>
           </div>
         )}
