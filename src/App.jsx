@@ -1122,7 +1122,8 @@ function StorefrontView({
   selectedStoreZone, setSelectedStoreZone,
   cartCount, wishlist, toggleWishlist, addToCart, onOpenCart,
   onQuickView, searchQuery, setSearchQuery, isSearchOpen, setIsSearchOpen,
-  productFilter, setProductFilter, newsletterEmail, setNewsletterEmail, notify
+  productFilter, setProductFilter, newsletterEmail, setNewsletterEmail, notify,
+  deliveredOrders = 0
 }) {
   const blocks = pages[activePage] || pages['Home'];
   const navLinks = settings.navLinks?.length ? settings.navLinks : Object.keys(pages);
@@ -1251,7 +1252,7 @@ function StorefrontView({
             newsletterEmail={newsletterEmail}
             setNewsletterEmail={setNewsletterEmail}
             notify={notify}
-            deliveredOrders={orders.filter(order => order.deliveryStatus === 'Delivered').length}
+            deliveredOrders={deliveredOrders}
           />
         ))}
       </main>
